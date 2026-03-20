@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alternative BCV</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #1e1e1e; color: white; margin: 0; }
+        .card { background: #2d2d2d; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 15px rgba(0,0,0,0.5); text-align: center; }
+        h2 { margin-top: 0; color: #a3a3a3; font-weight: normal; }
+        #precio { font-size: 3.5rem; color: #10b981; font-weight: bold; margin: 1rem 0; }
+        button { background-color: #3b82f6; color: white; border: none; padding: 0.75rem 1.5rem; font-size: 1rem; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        button:hover { background-color: #2563eb; }
+        .cargando { color: #f59e0b !important; font-size: 1.5rem !important; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Tasa Oficial BCV</h2>
+        <div id="precio">Bs. 0.00</div>
+        <button onclick="actualizarTasa()">Consultar al Servidor</button>
+    </div>
+
+    <script>
+        async function actualizarTasa() {
+            const contenedorPrecio = document.getElementById('precio');
+            
+            // Estado de carga
+            contenedorPrecio.innerText = 'Consultando BCV...';
+            contenedorPrecio.classList.add('cargando');
+
+            try {
+                // Hacemos la llamada al backend en Python
+                const respuesta = await fetch('http://127.0.0.1:8000/api/tasa');
+                const datos = await respuesta.json();
+                
+                contenedorPrecio.classList.remove('cargando');
+
+                if (datos.estado === "exito") {
+                    contenedorPrecio.innerText = `Bs. ${datos.valor}`;
+                    contenedorPrecio.style.color = '#10b981'; // Verde si hay éxito
+                } else {
+                    contenedorPrecio.innerText = "Error en el BCV";
+                    contenedorPrecio.style.color = '#ef4444'; // Rojo si hay error
+                    console.error("Detalle del error:", datos.detalle);
+                }
+            } catch (error) {
+                contenedorPrecio.classList.remove('cargando');
+                contenedorPrecio.innerText = "Servidor apagado";
+                contenedorPrecio.style.color = '#ef4444';
+                console.error("Asegúrate de que main.py esté corriendo.", error);
+            }
+        }
+
+        // Consultar automáticamente al abrir el archivo
+        actualizarTasa();
+    </script>
+</body>
+</html>
